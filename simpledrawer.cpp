@@ -33,16 +33,19 @@ void SimpleDrawer::showDrawer()
     if (!m_mainWindow || !m_mainWindow->isVisible()) return;
 
     QRect mainGeo = m_mainWindow->geometry();
-    int x = mainGeo.left() - width(); // слева от окна
+    int x = mainGeo.left();               // ← начинаем от левого края окна
     int y = mainGeo.top();
     int h = mainGeo.height();
 
     // Ограничиваем по экрану (на случай, если окно у края)
     QRect screen = m_mainWindow->screen()->availableGeometry();
-    x = qMax(screen.left(), x);
     h = qMin(h, screen.bottom() - y);
 
-    setGeometry(x, y, width(), h);
+    // Убедимся, что drawer не выходит за правую границу экрана
+    int actualWidth = qMin(width(), screen.right() - x);
+    setFixedWidth(actualWidth); // или просто обрезать, если ширина фиксирована
+
+    setGeometry(x, y, actualWidth, h);
     show();
     raise();
     activateWindow();
